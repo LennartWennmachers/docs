@@ -1,0 +1,64 @@
+# --- Korrigiere alle Ingress-Hosts auf impress.local.ts ---
+ingress:
+  enabled: true
+  host: impress.local.ts
+
+ingressAdmin:
+  enabled: true
+  host: impress.local.ts
+
+ingressCollaborationApi:
+  enabled: true
+  host: impress.local.ts
+
+ingressCollaborationWS:
+  enabled: true
+  host: impress.local.ts
+
+ingressMedia:
+  enabled: true
+  host: impress.local.ts
+  annotations:
+    # Auth-URL muss denselben Host benutzen
+    nginx.ingress.kubernetes.io/auth-url: http://impress.local.ts/api/v1.0/documents/media-auth/
+
+# --- Frontend: Base-URL zur API (dein Ingress) ---
+frontend:
+  envVars:
+    NEXT_PUBLIC_API_ORIGIN: http://impress.local.ts
+
+# --- yProvider: gegen die LAN-URL sprechen ---
+yProvider:
+  envVars:
+    COLLABORATION_SERVER_ORIGIN: http://impress.local.ts
+    COLLABORATION_BACKEND_BASE_URL: http://impress.local.ts
+
+# --- Backend: Allowed Hosts / CSRF / OIDC auf .local.ts ---
+backend:
+  envVars:
+    DJANGO_ALLOWED_HOSTS: impress.local.ts
+    DJANGO_CSRF_TRUSTED_ORIGINS: http://impress.local.ts
+    COLLABORATION_API_URL: http://impress.local.ts/collaboration/api/
+
+    OIDC_OP_JWKS_ENDPOINT:  http://keycloak.local.ts/realms/impress/protocol/openid-connect/certs
+    OIDC_OP_AUTHORIZATION_ENDPOINT: http://keycloak.local.ts/realms/impress/protocol/openid-connect/auth
+    OIDC_OP_TOKEN_ENDPOINT:  http://keycloak.local.ts/realms/impress/protocol/openid-connect/token
+    OIDC_OP_USER_ENDPOINT:   http://keycloak.local.ts/realms/impress/protocol/openid-connect/userinfo
+    OIDC_OP_LOGOUT_ENDPOINT: http://keycloak.local.ts/realms/impress/protocol/openid-connect/logout
+
+    OIDC_RP_CLIENT_ID: impress
+    OIDC_RP_CLIENT_SECRET: ThisIsAnExampleKeyForDevPurposeOnly
+    OIDC_REDIRECT_ALLOWED_HOSTS: http://impress.local.ts
+    LOGIN_REDIRECT_URL:         http://impress.local.ts
+    LOGIN_REDIRECT_URL_FAILURE: http://impress.local.ts
+    LOGOUT_REDIRECT_URL:        http://impress.local.ts
+
+celeryWorker:
+  envVars:
+    REDIS_HOST: redis-master
+    REDIS_PORT: "6379"
+    REDIS_PASSWORD:
+      valueFrom:
+        secretKeyRef:
+          name: redis
+          key: redis-password

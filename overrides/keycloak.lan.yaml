@@ -1,0 +1,6 @@
+ingress:
+  enabled: true
+  hostname: keycloak.local.ts
+extraEnvVars:
+  - name: KC_HOSTNAME_URL
+    value: http://keycloak.local.ts
